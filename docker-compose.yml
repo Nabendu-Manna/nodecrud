@@ -1,0 +1,23 @@
+services:
+  postgresql:
+    image: postgres:16 # 16-alpine
+    container_name: nodecrud_postgres
+    # Expose PostgreSQL port, configurable via POSTGRES_PORT env variable
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432" # Host:Container - Default 15432 / 54321
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:-postgres}"
+      POSTGRES_USER: "${POSTGRES_USER:-postgres}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-postgres}"
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
